@@ -1,0 +1,29 @@
+// Tipos de ações usadas no reducer
+
+// Popular movies
+export const FETCH_POPULAR_START = 'FETCH_POPULAR_START';
+export const FETCH_POPULAR_SUCCESS = 'FETCH_POPULAR_SUCCESS';
+export const FETCH_POPULAR_ERROR = 'FETCH_POPULAR_ERROR';
+
+// Search movies
+export const FETCH_SEARCH_START = 'FETCH_SEARCH_START';
+export const FETCH_SEARCH_SUCCESS = 'FETCH_SEARCH_SUCCESS';
+export const FETCH_SEARCH_ERROR = 'FETCH_SEARCH_ERROR';
+
+// Movie detail
+export const FETCH_MOVIE_DETAIL_START = 'FETCH_MOVIE_DETAIL_START';
+export const FETCH_MOVIE_DETAIL_SUCCESS = 'FETCH_MOVIE_DETAIL_SUCCESS';
+export const FETCH_MOVIE_DETAIL_ERROR = 'FETCH_MOVIE_DETAIL_ERROR';
+
+// Library (CRUD)
+export const LOAD_LIBRARY = 'LOAD_LIBRARY';
+export const ADD_TO_LIBRARY = 'ADD_TO_LIBRARY';
+export const REMOVE_FROM_LIBRARY = 'REMOVE_FROM_LIBRARY';
+export const UPDATE_LIBRARY_ITEM = 'UPDATE_LIBRARY_ITEM';
+
+// Search input
+export const SET_SEARCH_QUERY = 'SET_SEARCH_QUERY';
+export const CLEAR_SEARCH = 'CLEAR_SEARCH';
+
+// Error
+export const CLEAR_ERROR = 'CLEAR_ERROR';
