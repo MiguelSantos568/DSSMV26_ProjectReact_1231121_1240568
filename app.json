@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Biblioteca de Filmes",
+    "slug": "biblioteca-de-filmes",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "pt.isep.dssmv.bibliotecadefilmes"
+    },
+    "android": {
+      "package": "pt.isep.dssmv.bibliotecadefilmes",
+      "adaptiveIcon": {
+        "backgroundColor": "#1a1a2e",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
