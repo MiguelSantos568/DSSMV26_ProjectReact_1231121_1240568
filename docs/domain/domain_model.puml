@@ -1,56 +1,47 @@
 @startuml
 hide empty methods
 
-' ----- Entities ----- '
-
-class "User" {
-    Name
-    Email
-}
-
-class "Library" {
-    Name
-}
-
+' A user-named collection of movies already saved in the library.
 class "Shelf" {
-    Genre
-    NumFilms
-    Priority
+    name: string
+    genre: string
+    items: LibraryItem[]
 }
 
-class "Film" {
-    Title
-    DateOfRelease
-    Length
-    Trailer
-    Poster
-    Format
-    isRipped
-    isFavourite
-    LastViewed
+' Movie data mapped from the iTunes Search and Top Movies APIs.
+class "Movie" {
+    id: string <<iTunes ID>>
+    title: string
+    poster_path: URL?
+    release_date: string <<YYYY-MM-DD or empty>>
+    overview: string
+    genres: string
+    director: string
+    rating: string <<content advisory label>>
+    runtime: integer? <<minutes>>
 }
 
-class "StorageBox" {
-    Location
-    Label
+' A local, flattened snapshot of the fields copied by useLibrary.addToLibrary.
+class "LibraryItem" {
+    id: string <<iTunes ID>>
+    status: LibraryStatus
+    addedAt: string <<ISO-8601 datetime>>
 }
 
-enum "Format" {
-    DVD
-    BLU_RAY
-    UHD_4K
-    VHS
-    DIGITAL
+' The app keeps one array in state.library and persists it in AsyncStorage.
+class "Library" <<local collection>> {
+    items: Shelf[]
 }
 
-' ----- Relations ----- '
+enum "LibraryStatus" {
+    want_to_watch
+    watching
+    watched
+}
 
-User "1" -- "1" Library : owns >
-Library "1" -- "0..*" Shelf : organized into >
-Library "1" -- "0..*" Film : contains >
-Library "1" -- "0..*" StorageBox : has >
-Shelf "0..*" -- "0..*" Film : groups >
-StorageBox "0..1" -- "0..*" Film : stores >
-Film "0..*" -- "1" Format : released in >
+"LibraryItem" -- "LibraryStatus"
+Library "1" *-- "0..*" Shelf : organizes into >
+Shelf "0..*" -- "0..*" LibraryItem : groups >
+Movie "1" -- "0..1" LibraryItem : saved as >
 
 @enduml
