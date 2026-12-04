@@ -1,0 +1,23 @@
+@startuml
+
+title "UC03 - Grab a Movie to Watch"
+
+actor User
+participant ":System" as System
+
+User -> System : getShelves()
+System --> User : list of Shelves (name, genre)
+
+User -> System : getShelfItems(shelfName)
+System --> User : list of LibraryItems and Movies (id, title, poster_path, release_date, status)
+
+User -> System : selectMovie(movieId)
+System --> User : Movie details (title, poster_path, release_date, overview, genres, director, rating, runtime) and LibraryItem (status, addedAt)
+
+opt update watch status
+    User -> System : updateStatus(movieId, status: LibraryStatus)
+    System -> System : update LibraryItem.status
+    System --> User : updated LibraryItem (status)
+end
+
+@enduml

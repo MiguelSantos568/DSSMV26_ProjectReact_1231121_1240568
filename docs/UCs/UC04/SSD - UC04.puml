@@ -1,5 +1,7 @@
 @startuml
 
+title "UC04"
+
 actor User
 participant ":System" as System
 

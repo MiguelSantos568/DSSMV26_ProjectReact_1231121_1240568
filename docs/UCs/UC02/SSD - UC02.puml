@@ -6,7 +6,7 @@ participant ":System" as System
 User -> System : getShelves()
 System --> User : list of shelves (name, genre, numFilms)
 
-User -> System : addFilmToShelf(shelfName, filmTitle)
+User -> System : addLibraryItemToShelf(shelfName, filmTitle)
 
 System --> User : shelf updated (shelfName, numFilms)
 
