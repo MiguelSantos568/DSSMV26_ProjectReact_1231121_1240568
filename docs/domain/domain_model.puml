@@ -1,0 +1,56 @@
+@startuml
+hide empty methods
+
+' ----- Entities ----- '
+
+class "User" {
+    Name
+    Email
+}
+
+class "Library" {
+    Name
+}
+
+class "Shelf" {
+    Genre
+    NumFilms
+    Priority
+}
+
+class "Film" {
+    Title
+    DateOfRelease
+    Length
+    Trailer
+    Poster
+    Format
+    isRipped
+    isFavourite
+    LastViewed
+}
+
+class "StorageBox" {
+    Location
+    Label
+}
+
+enum "Format" {
+    DVD
+    BLU_RAY
+    UHD_4K
+    VHS
+    DIGITAL
+}
+
+' ----- Relations ----- '
+
+User "1" -- "1" Library : owns >
+Library "1" -- "0..*" Shelf : organized into >
+Library "1" -- "0..*" Film : contains >
+Library "1" -- "0..*" StorageBox : has >
+Shelf "0..*" -- "0..*" Film : groups >
+StorageBox "0..1" -- "0..*" Film : stores >
+Film "0..*" -- "1" Format : released in >
+
+@enduml

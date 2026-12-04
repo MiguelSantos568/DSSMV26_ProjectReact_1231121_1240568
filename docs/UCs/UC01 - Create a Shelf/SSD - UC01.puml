@@ -1,0 +1,9 @@
+@startuml
+
+actor User
+participant ":System" as System
+
+User -> System : createShelf(name, genre, priority, isFavourite)
+System --> User : shelf created (name, genre, numFilms = 0)
+
+@enduml

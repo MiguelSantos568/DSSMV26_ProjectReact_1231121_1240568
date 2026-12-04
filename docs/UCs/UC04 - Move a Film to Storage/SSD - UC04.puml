@@ -1,0 +1,11 @@
+@startuml
+
+actor User
+participant ":System" as System
+
+User -> System : getStorageBoxes()
+System --> User : list of boxes (label, location)
+User -> System : moveFilmToBox(filmTitle, boxLabel)
+System --> User : film moved (filmTitle, boxLabel, location)
+
+@enduml

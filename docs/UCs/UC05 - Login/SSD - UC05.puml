@@ -1,0 +1,10 @@
+@startuml
+
+actor User
+participant ":System" as System
+
+User -> System : login(email, password)
+
+System --> User : session started, user's library (shelves)
+
+@enduml

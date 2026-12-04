@@ -1,0 +1,13 @@
+@startuml
+
+actor User
+participant ":System" as System
+
+User -> System : getShelves()
+System --> User : list of shelves (name, genre, numFilms)
+
+User -> System : addFilmToShelf(shelfName, filmTitle)
+
+System --> User : shelf updated (shelfName, numFilms)
+
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+
+actor User
+participant ":System" as System
+
+User -> System : getShelves()
+System --> User : list of shelves (name, genre, numFilms)
+
+User -> System : getFilmsOnShelf(shelfName)
+System --> User : list of films (title, poster, format)
+
+User -> System : selectFilm(filmTitle)
+System --> User : film details (title, dateOfRelease, length, cast, trailer, lastViewed)
+
+opt watch trailer
+    User -> System : playTrailer(filmTitle)
+    System --> User : trailer
+end
+
+User -> System : watchFilm(filmTitle)
+
+alt film isRipped or format is DIGITAL
+    System --> User : film ready to play
+else physical copy in a box
+    System --> User : storage box (label, location)
+else physical copy not in a box
+    System --> User : message: film is not stored in a box
+end
+
+@enduml

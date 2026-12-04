@@ -1,0 +1,41 @@
+@startuml
+
+actor user as "User"
+
+rectangle sys as "System"{
+    usecase "UC01 - Create a Shelf" as UC01
+    usecase "UC02 - Add a Film to a Shelf" as UC02
+    usecase "UC03 - Lease Film to Watch" as UC03
+    usecase "UC04 - Move a Film to Storage" as UC04
+    usecase "UC05 - Login" as UC05
+}
+
+rectangle supa <<external API>> as "SupaBase"{
+
+}
+
+rectangle movie <<external API>> as "Movie DB"{
+
+}
+
+user -down-> UC01
+user -down-> UC02
+user -down-> UC03
+user -down-> UC04
+user -right-> UC05
+
+UC01 -.down-> UC05 : <<include>>
+UC02 -.down-> UC05 : <<include>>
+UC03 -.down-> UC05 : <<include>>
+UC04 -.down-> UC05 : <<include>>
+
+UC01 -left-> supa
+UC02 -left-> supa
+UC03 -down-> supa
+UC04 -left-> supa
+UC05 -left-> supa
+
+UC02 --> movie
+UC03 --> movie
+
+@enduml
