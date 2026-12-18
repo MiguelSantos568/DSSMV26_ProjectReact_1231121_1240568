@@ -10,6 +10,7 @@ import HomeScreen from '../screens/HomeScreen';
 import SearchScreen from '../screens/SearchScreen';
 import LibraryScreen from '../screens/LibraryScreen';
 import MovieDetailScreen from '../screens/MovieDetailScreen';
+import BoxScreen from '../screens/BoxScreen';
 import AboutScreen from '../screens/AboutScreen';
 import { COLORS } from '../config/constants';
 
@@ -110,6 +111,11 @@ function AppNavigator() {
           name="Main"
           component={MainTabs}
           options={{ title: 'Biblioteca de Filmes', drawerLabel: 'Início' }}
+        />
+        <Drawer.Screen
+          name="Boxes"
+          component={BoxScreen}
+          options={{ title: 'Caixas de armazenamento', drawerLabel: 'Caixas' }}
         />
         <Drawer.Screen
           name="About"

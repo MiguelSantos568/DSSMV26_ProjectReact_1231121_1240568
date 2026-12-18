@@ -1,6 +1,3 @@
-// iTunes Search API - 100% gratuita, sem conta, sem API key
-// https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/
-
 export const LIBRARY_STATUS = {
   WANT_TO_WATCH: 'want_to_watch',
   WATCHING: 'watching',
