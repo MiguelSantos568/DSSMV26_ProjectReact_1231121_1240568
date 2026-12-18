@@ -20,6 +20,10 @@ export const LOAD_LIBRARY = 'LOAD_LIBRARY';
 export const ADD_TO_LIBRARY = 'ADD_TO_LIBRARY';
 export const REMOVE_FROM_LIBRARY = 'REMOVE_FROM_LIBRARY';
 export const UPDATE_LIBRARY_ITEM = 'UPDATE_LIBRARY_ITEM';
+export const ADD_SHELF = 'ADD_SHELF';
+export const ADD_STORAGE_BOX = 'ADD_STORAGE_BOX';
+export const REMOVE_STORAGE_BOX = 'REMOVE_STORAGE_BOX';
+export const REMOVE_SHELF = 'REMOVE_SHELF';
 
 // Search input
 export const SET_SEARCH_QUERY = 'SET_SEARCH_QUERY';

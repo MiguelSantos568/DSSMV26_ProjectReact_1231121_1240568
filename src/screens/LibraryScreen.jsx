@@ -10,7 +10,7 @@ import {
 
 const FILTERS = ['Todos', ...Object.values(LIBRARY_STATUS)];
 
-function LibraryItem({ item, onPress, onRemove }) {
+function LibraryItem({ item, onPress, onRemove, shelfName }) {
   const imageUri = item.poster_path || null;
 
   return (
@@ -32,6 +32,7 @@ function LibraryItem({ item, onPress, onRemove }) {
             {LIBRARY_STATUS_LABEL[item.status]}
           </Text>
         </View>
+        {shelfName ? <Text style={styles.shelfName}>{shelfName}</Text> : null}
       </View>
       <TouchableOpacity style={styles.removeBtn} onPress={() => onRemove(item)}>
         <Text style={styles.removeBtnText}>✕</Text>
@@ -41,12 +42,18 @@ function LibraryItem({ item, onPress, onRemove }) {
 }
 
 function LibraryScreen({ navigation }) {
-  const { library, removeFromLibrary } = useLibrary();
+  const { library, shelves, removeFromLibrary } = useLibrary();
   const [activeFilter, setActiveFilter] = useState('Todos');
+  const [activeShelfId, setActiveShelfId] = useState('all');
 
-  const filteredLibrary = activeFilter === 'Todos'
+  const statusFilteredLibrary = activeFilter === 'Todos'
     ? library
     : library.filter(item => item.status === activeFilter);
+  const filteredLibrary = statusFilteredLibrary.filter(item => {
+    if (activeShelfId === 'all') return true;
+    if (activeShelfId === 'none') return !item.shelfIds?.length;
+    return item.shelfIds?.includes(activeShelfId);
+  });
 
   const handleMoviePress = (item) => {
     navigation.navigate('MovieDetail', { movieId: item.id, fallbackMovie: item });
@@ -65,47 +72,97 @@ function LibraryScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Minha Biblioteca</Text>
-      <Text style={styles.count}>{library.length} filme{library.length !== 1 ? 's' : ''}</Text>
+      <Text style={styles.count}>
+        {library.length} filme{library.length !== 1 ? 's' : ''}
+      </Text>
 
       {/* Filtros de estado */}
       <FlatList
         horizontal
         data={FILTERS}
-        keyExtractor={(item) => item}
+        keyExtractor={item => item}
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={[styles.filterBtn, activeFilter === item && styles.filterBtnActive]}
+            style={[
+              styles.filterBtn,
+              activeFilter === item && styles.filterBtnActive,
+            ]}
             onPress={() => setActiveFilter(item)}
           >
-            <Text style={[styles.filterText, activeFilter === item && styles.filterTextActive]}>
+            <Text
+              style={[
+                styles.filterText,
+                activeFilter === item && styles.filterTextActive,
+              ]}
+            >
               {item === 'Todos' ? 'Todos' : LIBRARY_STATUS_LABEL[item]}
             </Text>
           </TouchableOpacity>
         )}
-        style={styles.filters}
+        style={styles.filtersList}
+        contentContainerStyle={styles.filtersContent}
+        showsHorizontalScrollIndicator={false}
+      />
+
+      {/* Filtros da Prateleira */}
+      <FlatList
+        horizontal
+        data={[
+          { id: 'all', name: 'Todas as prateleiras' },
+          ...shelves,
+          { id: 'none', name: 'Sem prateleira' },
+        ]}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={[
+              styles.filterBtn,
+              activeShelfId === item.id && styles.filterBtnActive,
+            ]}
+            onPress={() => setActiveShelfId(item.id)}
+          >
+            <Text
+              style={[
+                styles.filterText,
+                activeShelfId === item.id && styles.filterTextActive,
+              ]}
+            >
+              {item.name}
+            </Text>
+          </TouchableOpacity>
+        )}
+        style={styles.filtersList}
+        contentContainerStyle={styles.filtersContent}
         showsHorizontalScrollIndicator={false}
       />
 
       {library.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>🎬</Text>
           <Text style={styles.emptyText}>A tua biblioteca está vazia</Text>
-          <Text style={styles.emptySubText}>Pesquisa filmes e adiciona-os aqui</Text>
+          <Text style={styles.emptySubText}>
+            Pesquisa filmes e adiciona-os aqui
+          </Text>
         </View>
       ) : filteredLibrary.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyText}>Sem filmes com este estado</Text>
+          <Text style={styles.emptyText}>Sem filmes com estes filtros</Text>
         </View>
       ) : (
         <FlatList
           data={filteredLibrary}
-          keyExtractor={(item) => item.id.toString()}
+          style={styles.listFlex}
+          keyExtractor={item => item.id.toString()}
           renderItem={({ item }) => (
             <LibraryItem
               item={item}
               onPress={handleMoviePress}
               onRemove={handleRemove}
+              shelfName={(item.shelfIds || [])
+                .map(
+                  shelfId => shelves.find(shelf => shelf.id === shelfId)?.name,
+                )
+                .filter(Boolean)
+                .join(', ')}
             />
           )}
           contentContainerStyle={styles.list}
@@ -115,6 +172,8 @@ function LibraryScreen({ navigation }) {
     </View>
   );
 }
+
+const BUTTON_HEIGHT = 36;
 
 const styles = StyleSheet.create({
   container: {
@@ -134,17 +193,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 8,
   },
-  filters: {
-    paddingHorizontal: 12,
+  shelfName: {
+    color: COLORS.accent,
+    fontSize: 11,
+    marginTop: 4,
+  },
+  filtersList: {
+    flexGrow: 0,
+    flexShrink: 0,
     marginBottom: 8,
   },
+  filtersContent: {
+    paddingHorizontal: 12,
+    alignItems: 'center',
+  },
   filterBtn: {
+    height: BUTTON_HEIGHT,
+    minWidth: 84,
     paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: BUTTON_HEIGHT / 2,
     borderWidth: 1,
     borderColor: COLORS.border,
     marginHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listFlex: {
+    flex: 1,
   },
   filterBtnActive: {
     backgroundColor: COLORS.accent,

@@ -1,7 +1,8 @@
 // Ecrã de detalhe de um filme — recebe o ID via navegação e vai buscar os detalhes
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Alert,
+  View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Alert, Modal,
+  TextInput, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import useMovies from '../hooks/useMovies';
 import useLibrary from '../hooks/useLibrary';
@@ -15,7 +16,12 @@ function MovieDetailScreen({ route }) {
   const { movieId, fallbackMovie } = route.params;
 
   const { selectedMovie, loadingDetail, errorDetail, getMovieDetail } = useMovies();
-  const { isInLibrary, getLibraryItem, addToLibrary, removeFromLibrary, updateStatus } = useLibrary();
+  const {
+    isInLibrary, getLibraryItem, addToLibrary, removeFromLibrary, updateStatus,
+    shelves, createShelf, libraryLoaded,
+  } = useLibrary();
+  const [shelfModalVisible, setShelfModalVisible] = useState(false);
+  const [newShelfName, setNewShelfName] = useState('');
 
   useEffect(() => {
     getMovieDetail(movieId);
@@ -50,9 +56,24 @@ function MovieDetailScreen({ route }) {
         ],
       );
     } else {
-      addToLibrary(movie);
-      Alert.alert('Adicionado!', `"${movie.title}" adicionado à tua biblioteca.`);
+      setShelfModalVisible(true);
     }
+  };
+
+  const handleAddToLibrary = (shelfId = null) => {
+    addToLibrary(movie, undefined, shelfId);
+    setShelfModalVisible(false);
+    setNewShelfName('');
+    Alert.alert('Adicionado!', `"${movie.title}" adicionado à tua biblioteca.`);
+  };
+
+  const handleCreateShelfAndAdd = () => {
+    const shelfId = createShelf(newShelfName);
+    if (!shelfId) {
+      Alert.alert('Prateleira sem nome', 'Introduz um nome para a prateleira.');
+      return;
+    }
+    handleAddToLibrary(shelfId);
   };
 
   const handleStatusChange = (status) => {
@@ -88,11 +109,17 @@ function MovieDetailScreen({ route }) {
         <TouchableOpacity
           style={[styles.libraryBtn, inLibrary && styles.libraryBtnRemove]}
           onPress={handleLibraryAction}
+          disabled={!libraryLoaded}
         >
           <Text style={styles.libraryBtnText}>
-            {inLibrary ? '✕ Remover da Biblioteca' : '+ Adicionar à Biblioteca'}
+            {!libraryLoaded
+              ? 'A carregar biblioteca...'
+              : inLibrary ? '✕ Remover da Biblioteca' : '+ Adicionar à Biblioteca'}
           </Text>
         </TouchableOpacity>
+
+        {/* Atualizar a estante */}
+        {/* ToDo */}
 
         {/* Atualizar estado (apenas se estiver na biblioteca) */}
         {inLibrary && (
@@ -120,6 +147,61 @@ function MovieDetailScreen({ route }) {
           </View>
         )}
       </View>
+      <Modal
+        visible={shelfModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShelfModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.modalKeyboard}
+          >
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Adicionar à Biblioteca</Text>
+              <Text style={styles.modalHint}>Escolhe uma prateleira ou adiciona sem prateleira.</Text>
+
+              <ScrollView style={styles.shelfChoices}>
+                {shelves.map(shelf => (
+                  <TouchableOpacity
+                    key={shelf.id}
+                    style={styles.shelfChoice}
+                    onPress={() => handleAddToLibrary(shelf.id)}
+                  >
+                    <Text style={styles.shelfChoiceText}>{shelf.name}</Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity
+                  style={styles.shelfChoice}
+                  onPress={() => handleAddToLibrary()}
+                >
+                  <Text style={styles.shelfChoiceText}>Sem prateleira</Text>
+                </TouchableOpacity>
+              </ScrollView>
+
+              <TextInput
+                style={styles.shelfInput}
+                value={newShelfName}
+                onChangeText={setNewShelfName}
+                placeholder="Nome de uma nova prateleira"
+                placeholderTextColor={COLORS.textSecondary}
+                maxLength={40}
+                returnKeyType="done"
+              />
+              <TouchableOpacity style={styles.createShelfBtn} onPress={handleCreateShelfAndAdd}>
+                <Text style={styles.createShelfBtnText}>Criar prateleira e adicionar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.cancelModalBtn}
+                onPress={() => setShelfModalVisible(false)}
+              >
+                <Text style={styles.cancelModalText}>Cancelar</Text>
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -217,6 +299,73 @@ const styles = StyleSheet.create({
   },
   statusBtnTextActive: {
     color: COLORS.text,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+  },
+  modalContent: {
+    maxHeight: '85%',
+    backgroundColor: COLORS.secondary,
+    borderRadius: 14,
+    padding: 20,
+  },
+  modalKeyboard: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    color: COLORS.text,
+    fontSize: 19,
+    fontWeight: 'bold',
+    marginBottom: 6,
+  },
+  modalHint: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
+    marginBottom: 12,
+  },
+  shelfChoices: {
+    maxHeight: 180,
+  },
+  shelfChoice: {
+    padding: 13,
+    backgroundColor: COLORS.card,
+    borderRadius: 8,
+    marginBottom: 7,
+  },
+  shelfChoiceText: {
+    color: COLORS.text,
+    fontSize: 14,
+  },
+  shelfInput: {
+    color: COLORS.text,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 10,
+  },
+  createShelfBtn: {
+    backgroundColor: COLORS.accent,
+    borderRadius: 8,
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  createShelfBtnText: {
+    color: COLORS.text,
+    fontWeight: 'bold',
+  },
+  cancelModalBtn: {
+    padding: 12,
+    alignItems: 'center',
+  },
+  cancelModalText: {
+    color: COLORS.textSecondary,
   },
 });
 
