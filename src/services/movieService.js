@@ -1,5 +1,4 @@
 // Serviço de filmes - iTunes Search API (Apple)
-// 100% gratuita, sem conta, sem API key
 import axios from 'axios';
 
 const ITUNES_BASE = 'https://itunes.apple.com';
@@ -54,10 +53,18 @@ export const fetchPopularMovies = async () => {
 
 // GET - pesquisar filmes
 export const searchMovies = async (query) => {
+  const term = query?.trim();
+  if (!term) return [];
+
   const response = await axios.get(`${ITUNES_BASE}/search`, {
-    params: { term: query, media: 'movie', entity: 'movie', limit: 25, country: 'pt' },
+    params: { term, attribute: 'movieTerm', limit: 50, country: 'pt' },
   });
-  return (response.data?.results || []).map(mapSearchResult);
+  const results = Array.isArray(response.data?.results) ? response.data.results : [];
+
+  return results
+    .filter(item => item.kind === 'feature-movie' && item.trackId)
+    .map(mapSearchResult)
+    .filter(movie => movie.title);
 };
 
 // GET - detalhes de um filme
