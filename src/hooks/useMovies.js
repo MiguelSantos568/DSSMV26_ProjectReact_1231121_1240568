@@ -1,5 +1,5 @@
 // Hook para operações com filmes — pesquisa, detalhe e filmes populares
-import { useContext, useRef } from 'react';
+import { useCallback, useContext, useRef } from 'react';
 import AppContext from '../context/AppContext';
 import {
   fetchPopularMovies,
@@ -48,7 +48,7 @@ const useMovies = () => {
     }
   };
 
-  const getMovieDetail = async (movieId) => {
+  const getMovieDetail = useCallback(async (movieId) => {
     dispatch({ type: FETCH_MOVIE_DETAIL_START });
     try {
       const movie = await fetchMovieDetail(movieId);
@@ -56,7 +56,7 @@ const useMovies = () => {
     } catch (error) {
       dispatch({ type: FETCH_MOVIE_DETAIL_ERROR, payload: error.message });
     }
-  };
+  }, [dispatch]);
 
   const setQuery = (query) => {
     searchRequestId.current += 1;

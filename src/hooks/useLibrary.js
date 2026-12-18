@@ -102,6 +102,18 @@ const useLibrary = () => {
     dispatch({ type: UPDATE_LIBRARY_ITEM, payload: { id: movieId, status } });
   };
 
+  const updateShelf = (movieId, shelfId = null) => {
+    const movieExists = state.library.some(item => item.id === movieId);
+    const shelfExists = !shelfId || state.shelves.some(shelf => shelf.id === shelfId);
+    if (!movieExists || !shelfExists) return false;
+
+    dispatch({
+      type: UPDATE_LIBRARY_ITEM,
+      payload: { id: movieId, shelfIds: shelfId ? [shelfId] : [] },
+    });
+    return true;
+  };
+
   // READ - verificar se um filme está na biblioteca
   const isInLibrary = (movieId) => {
     return state.library.some(item => item.id === movieId);
@@ -124,6 +136,7 @@ const useLibrary = () => {
     deleteShelf,
     removeFromLibrary,
     updateStatus,
+    updateShelf,
     isInLibrary,
     getLibraryItem,
   };

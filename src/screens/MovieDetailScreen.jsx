@@ -18,14 +18,14 @@ function MovieDetailScreen({ route }) {
   const { selectedMovie, loadingDetail, errorDetail, getMovieDetail } = useMovies();
   const {
     isInLibrary, getLibraryItem, addToLibrary, removeFromLibrary, updateStatus,
-    shelves, createShelf, libraryLoaded,
+    updateShelf, shelves, createShelf, libraryLoaded,
   } = useLibrary();
-  const [shelfModalVisible, setShelfModalVisible] = useState(false);
+  const [shelfModalMode, setShelfModalMode] = useState(null);
   const [newShelfName, setNewShelfName] = useState('');
 
   useEffect(() => {
     getMovieDetail(movieId);
-  }, [movieId]);
+  }, [getMovieDetail, movieId]);
 
   if (loadingDetail && !fallbackMovie) {
     return <LoadingSpinner message="A carregar detalhes..." />;
@@ -56,25 +56,42 @@ function MovieDetailScreen({ route }) {
         ],
       );
     } else {
-      setShelfModalVisible(true);
+      setNewShelfName('');
+      setShelfModalMode('add');
     }
   };
 
   const handleAddToLibrary = (shelfId = null) => {
     addToLibrary(movie, undefined, shelfId);
-    setShelfModalVisible(false);
+    setShelfModalMode(null);
     setNewShelfName('');
     Alert.alert('Adicionado!', `"${movie.title}" adicionado à tua biblioteca.`);
   };
 
-  const handleCreateShelfAndAdd = () => {
+  const handleChangeShelf = (shelfId = null) => {
+    updateShelf(movie.id, shelfId);
+    setShelfModalMode(null);
+    setNewShelfName('');
+  };
+
+  const handleCreateShelf = () => {
     const shelfId = createShelf(newShelfName);
     if (!shelfId) {
       Alert.alert('Prateleira sem nome', 'Introduz um nome para a prateleira.');
       return;
     }
-    handleAddToLibrary(shelfId);
+
+    if (shelfModalMode === 'add') {
+      handleAddToLibrary(shelfId);
+    } else {
+      handleChangeShelf(shelfId);
+    }
   };
+
+  const shelfLabel = (libraryItem?.shelfIds || [])
+    .map(shelfId => shelves.find(shelf => shelf.id === shelfId)?.name)
+    .filter(Boolean)
+    .join(', ') || 'Sem prateleira';
 
   const handleStatusChange = (status) => {
     updateStatus(movie.id, status);
@@ -118,8 +135,20 @@ function MovieDetailScreen({ route }) {
           </Text>
         </TouchableOpacity>
 
-        {/* Atualizar a estante */}
-        {/* ToDo */}
+        {inLibrary && (
+          <View style={styles.shelfSection}>
+            <Text style={styles.currentShelf}>Prateleira: {shelfLabel}</Text>
+            <TouchableOpacity
+              style={styles.changeShelfBtn}
+              onPress={() => {
+                setNewShelfName('');
+                setShelfModalMode('change');
+              }}
+            >
+              <Text style={styles.changeShelfBtnText}>Alterar prateleira</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Atualizar estado (apenas se estiver na biblioteca) */}
         {inLibrary && (
@@ -148,10 +177,10 @@ function MovieDetailScreen({ route }) {
         )}
       </View>
       <Modal
-        visible={shelfModalVisible}
+        visible={shelfModalMode !== null}
         transparent
         animationType="fade"
-        onRequestClose={() => setShelfModalVisible(false)}
+        onRequestClose={() => setShelfModalMode(null)}
       >
         <View style={styles.modalOverlay}>
           <KeyboardAvoidingView
@@ -159,22 +188,37 @@ function MovieDetailScreen({ route }) {
             style={styles.modalKeyboard}
           >
             <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>Adicionar à Biblioteca</Text>
-              <Text style={styles.modalHint}>Escolhe uma prateleira ou adiciona sem prateleira.</Text>
+              <Text style={styles.modalTitle}>
+                {shelfModalMode === 'add' ? 'Adicionar à Biblioteca' : 'Alterar prateleira'}
+              </Text>
+              <Text style={styles.modalHint}>
+                {shelfModalMode === 'add'
+                  ? 'Escolhe uma prateleira ou adiciona sem prateleira.'
+                  : 'Escolhe uma prateleira para este filme.'}
+              </Text>
 
               <ScrollView style={styles.shelfChoices}>
                 {shelves.map(shelf => (
                   <TouchableOpacity
                     key={shelf.id}
-                    style={styles.shelfChoice}
-                    onPress={() => handleAddToLibrary(shelf.id)}
+                    style={[
+                      styles.shelfChoice,
+                      shelfModalMode === 'change'
+                        && libraryItem?.shelfIds?.includes(shelf.id)
+                        && styles.shelfChoiceSelected,
+                    ]}
+                    onPress={() => (shelfModalMode === 'add'
+                      ? handleAddToLibrary(shelf.id)
+                      : handleChangeShelf(shelf.id))}
                   >
                     <Text style={styles.shelfChoiceText}>{shelf.name}</Text>
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity
                   style={styles.shelfChoice}
-                  onPress={() => handleAddToLibrary()}
+                  onPress={() => (shelfModalMode === 'add'
+                    ? handleAddToLibrary()
+                    : handleChangeShelf())}
                 >
                   <Text style={styles.shelfChoiceText}>Sem prateleira</Text>
                 </TouchableOpacity>
@@ -189,12 +233,16 @@ function MovieDetailScreen({ route }) {
                 maxLength={40}
                 returnKeyType="done"
               />
-              <TouchableOpacity style={styles.createShelfBtn} onPress={handleCreateShelfAndAdd}>
-                <Text style={styles.createShelfBtnText}>Criar prateleira e adicionar</Text>
+              <TouchableOpacity style={styles.createShelfBtn} onPress={handleCreateShelf}>
+                <Text style={styles.createShelfBtnText}>
+                  {shelfModalMode === 'add'
+                    ? 'Criar prateleira e adicionar'
+                    : 'Criar prateleira e mover'}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.cancelModalBtn}
-                onPress={() => setShelfModalVisible(false)}
+                onPress={() => setShelfModalMode(null)}
               >
                 <Text style={styles.cancelModalText}>Cancelar</Text>
               </TouchableOpacity>
@@ -273,6 +321,25 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
+  shelfSection: {
+    marginTop: 16,
+  },
+  currentShelf: {
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    marginBottom: 8,
+  },
+  changeShelfBtn: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 10,
+    padding: 12,
+    alignItems: 'center',
+  },
+  changeShelfBtnText: {
+    color: COLORS.accent,
+    fontWeight: 'bold',
+  },
   statusSection: {
     marginTop: 16,
   },
@@ -335,6 +402,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderRadius: 8,
     marginBottom: 7,
+  },
+  shelfChoiceSelected: {
+    borderWidth: 1,
+    borderColor: COLORS.accent,
   },
   shelfChoiceText: {
     color: COLORS.text,
