@@ -26,6 +26,14 @@ class "LibraryItem" {
     id: string <<iTunes ID>>
     status: LibraryStatus
     addedAt: string <<ISO-8601 datetime>>
+    isDigital: boolean
+    format: string
+}
+
+class "StorageBox" {
+    tag: string
+    items: LibraryItem
+    location: string
 }
 
 ' The app keeps one array in state.library and persists it in AsyncStorage.
@@ -39,9 +47,18 @@ enum "LibraryStatus" {
     watched
 }
 
+enum "format" {
+    digital
+    VHS
+    DVD
+    Blu-ray
+}
+
 "LibraryItem" -- "LibraryStatus"
+"LibraryItem" -- "format"
 Library "1" *-- "0..*" Shelf : organizes into >
 Shelf "0..*" -- "0..*" LibraryItem : groups >
 Movie "1" -- "0..1" LibraryItem : saved as >
+StorageBox "1" -- "0..*" "LibraryItem" : has >
 
 @enduml

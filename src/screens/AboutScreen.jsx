@@ -30,9 +30,14 @@ const styles = StyleSheet.create({
     padding: 30,
   },
   icon: { fontSize: 60, marginBottom: 16 },
-  title: { color: COLORS.text, fontSize: 24, fontWeight: 'bold', marginBottom: 4 },
+  title: {
+    color: COLORS.text,
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
   subtitle: { color: COLORS.accent, fontSize: 15, marginBottom: 20 },
-  info: { color: COLORS.primary, fontSize: 14, marginBottom: 4 },
+  info: { color: COLORS.warning, fontSize: 14, marginBottom: 4 },
   desc: {
     color: COLORS.textSecondary,
     fontSize: 13,

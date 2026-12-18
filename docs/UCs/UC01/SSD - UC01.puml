@@ -1,9 +1,14 @@
 @startuml
+title "UC01 - Add movie to library"
 
 actor User
 participant ":System" as System
+participant "iTunes Search API" as iTunes
 
-User -> System : createShelf(name, genre, priority, isFavourite)
-System --> User : shelf created (name, genre, numFilms = 0)
+User -> System : searchMovies(query)
+System -> iTunes : search(term, attribute=movieTerm, country=pt, limit=50)
+iTunes --> System : matching movie results
+System --> User : display movies (id, title, poster, release date, genres)
+User -> System : select movie to add to library
 
 @enduml

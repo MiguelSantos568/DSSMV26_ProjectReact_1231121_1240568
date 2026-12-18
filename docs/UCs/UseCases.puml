@@ -3,27 +3,22 @@
 actor user as "User"
 
 rectangle sys as "System"{
-    usecase "UC01 - Create a Shelf" as UC01
-    usecase "UC02 - Add a Movie to a Shelf" as UC02
-    usecase "UC03 - Grab a Movie to Watch" as UC03
-    'usecase "UC04 - Move a Movie to Storage" as UC04
-    usecase "UC05 - Login" as UC05
+    usecase "UC01 - Add movie to library" as UC01
+    usecase "UC02 - Edit Shelf" as UC02
+    usecase "UC03 - Move a Movie to Storage" as UC03
+    usecase "UC04 - Sync with API" as UC04
 }
 
 rectangle "iTunes Search API" as iTunes <<external API>>
+rectangle "Supabase" as Supa <<external API>>
 
-user -down-> UC01
-user -down-> UC02
-user -down-> UC03
-'user -down-> UC04
-user -right-> UC05
+'Connections
+user -up-> UC01
+user -up-> UC02
+user -up-> UC03
+user -up-> UC04
 
-UC01 -.down-> UC05 : <<include>>
-UC02 -.down-> UC05 : <<include>>
-UC03 -.down-> UC05 : <<include>>
-'UC04 -.down-> UC05 : <<include>>
-
-UC02 -left-> iTunes : search movies
-UC03 -down-> iTunes : look up movie details
+UC04 -up-> Supa
+UC01 -up-> iTunes
 
 @enduml
